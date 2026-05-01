@@ -2,7 +2,7 @@
 
 Code release for **QuIC: Quantum-Inspired Compound Adapters for Parameter-Efficient Fine-Tuning**.
 
-QuIC extends the orthogonal fine-tuning family (OFT, BOFT) using exterior algebra. Each adapter block is built from the $k$-th compound matrices $\mathcal{C}_k(Q)$ of a single learned rotation $Q \in \mathrm{SO}(n)$. By the Cauchy–Binet theorem, $\mathcal{C}_k(Q)$ is itself orthogonal and is determined by $Q$, so the construction generates orthogonal blocks of effective dimension $\sum_{k=1}^K \binom{n}{k}$ from only the $\binom{n}{2}$ parameters of the base matrix. The compound order $K$ trades parameter count against expressiveness without changing what is trained.
+QuIC extends the orthogonal fine-tuning family (OFT, BOFT) using exterior algebra. Each adapter block is built from the *k*-th compound matrices `C_k(Q)` of a single learned rotation `Q ∈ SO(n)`. By the Cauchy–Binet theorem, `C_k(Q)` is itself orthogonal and is determined by `Q`, so the construction generates orthogonal blocks of effective dimension `C(n,1) + C(n,2) + ... + C(n,K)` from only the `n(n−1)/2` parameters of the base matrix. The compound order `K` trades parameter count against expressiveness without changing what is trained.
 
 The repo is a fork of [HuggingFace PEFT](https://github.com/huggingface/peft) that adds `PeftType.COMPOUND` plus the training and evaluation scripts used in the paper.
 
@@ -29,7 +29,7 @@ quic-adapters/
 │   ├── verify_boft_subsumption.py  # Verifies BOFT subsumption result
 │   ├── validate_batch.py       # Pre-flight checks for batch scripts
 │   └── experiment_utils.py     # Shared training utilities
-├── batch/                      # SLURM templates (LIP6 / A100)
+├── batch/                      # SLURM templates (A100)
 │   ├── glue_hpo.sh             # GLUE HPO submission
 │   ├── metamathqa.sh           # MetaMathQA-40K matched-protocol run
 │   └── job_template.sh         # Generic single-job template
@@ -41,7 +41,7 @@ quic-adapters/
 ## Setup
 
 ```bash
-git clone git@github.com:SnehalRaj/quic-adapters.git
+git clone <repo-url>
 cd quic-adapters
 
 python3 -m venv .venv
@@ -84,7 +84,7 @@ Two flags are non-negotiable:
 - `use_orthogonal=True` — removing the Cayley constraint collapses STS-B from 68.70 → 27.32.
 - `adapter_multiplicative=True` — a sum of orthogonal matrices is not orthogonal, so additive composition does not train.
 
-The construction is exact-merge at inference: `model.merge_and_unload()` writes $\Delta W_Q \cdot W^*$ into the base layer and removes the adapter, so deployment cost matches the unmodified model.
+The construction is exact-merge at inference: `model.merge_and_unload()` writes `ΔW · W*` into the base layer and removes the adapter, so deployment cost matches the unmodified model.
 
 ## Adapter configurations
 
@@ -92,13 +92,13 @@ The named configurations used in the paper are defined as a registry in `scripts
 
 | Name | Compound | Adapters | Offset | Targets | DeBERTa params |
 |---|---|---|---|---|---|
-| `baseline` | $\mathcal{C}_1 \oplus \mathcal{C}_2$ | 1 | no | Q, K, V, O | ~36K |
-| `H1_more_modules` | $\mathcal{C}_1 \oplus \mathcal{C}_2$ | 1 | no | Q, K, V, O, FFN | ~45K |
-| `H7_offset_2x` | $\mathcal{C}_1 \oplus \mathcal{C}_2$ | 2 | **yes** | Q, K, V, O | ~71K |
-| `H3_offset_4x` | $\mathcal{C}_1 \oplus \mathcal{C}_2$ | 4 | **yes** | Q, K, V, O | ~141K |
-| `c3_baseline` | $\mathcal{C}_1 \oplus \mathcal{C}_2 \oplus \mathcal{C}_3$ | 1 | no | Q, K, V, O | ~25K |
-| `c3_H7_offset_2x` | $\mathcal{C}_1 \oplus \mathcal{C}_2 \oplus \mathcal{C}_3$ | 2 | yes | Q, K, V, O | ~50K |
-| `c3_H3_offset_4x` | $\mathcal{C}_1 \oplus \mathcal{C}_2 \oplus \mathcal{C}_3$ | 4 | yes | Q, K, V, O | ~89K |
+| `baseline` | C₁ ⊕ C₂ | 1 | no | Q, K, V, O | ~36K |
+| `H1_more_modules` | C₁ ⊕ C₂ | 1 | no | Q, K, V, O, FFN | ~45K |
+| `H7_offset_2x` | C₁ ⊕ C₂ | 2 | **yes** | Q, K, V, O | ~71K |
+| `H3_offset_4x` | C₁ ⊕ C₂ | 4 | **yes** | Q, K, V, O | ~141K |
+| `c3_baseline` | C₁ ⊕ C₂ ⊕ C₃ | 1 | no | Q, K, V, O | ~25K |
+| `c3_H7_offset_2x` | C₁ ⊕ C₂ ⊕ C₃ | 2 | yes | Q, K, V, O | ~50K |
+| `c3_H3_offset_4x` | C₁ ⊕ C₂ ⊕ C₃ | 4 | yes | Q, K, V, O | ~89K |
 
 `use_offset_blocks=True` with `num_adapters > 1` applies circular shifts between successive adapters so their product covers cross-subspace rotations. Without offsets, multiplying block-diagonal matrices gives back the same block-diagonal structure — no expressiveness gain.
 
@@ -122,13 +122,13 @@ python scripts/train_glue.py --task rte --validate-only --n-validate 3
 
 The HPO search ranges (used identically for QuIC and the LoRA r=2 reference run):
 
-- learning rate $[5{\times}10^{-5}, 5{\times}10^{-3}]$, log-uniform
-- epochs $[5, 120]$, task-dependent
-- batch size $\{16, 32, 64, 128\}$
-- weight decay $[0, 0.1]$
-- warmup ratio $[0, 0.2]$
-- scheduler $\{\texttt{cosine}, \texttt{cosine\_with\_restarts}\}$
-- rank $r \in \{2, 3, 4\}$
+- learning rate: `[5e-5, 5e-3]`, log-uniform
+- epochs: `[5, 120]`, task-dependent
+- batch size: `{16, 32, 64, 128}`
+- weight decay: `[0, 0.1]`
+- warmup ratio: `[0, 0.2]`
+- scheduler: `cosine` or `cosine_with_restarts`
+- rank: `r ∈ {2, 3, 4}`
 - target modules: attention-only vs. attention + FFN
 
 Read the best trials out of the SQLite study:
@@ -173,7 +173,7 @@ A 3-seed reproduction of the four headline tasks (seeds {42, 7, 13}) is reported
 
 These runs use the [LLM-Adapters](https://github.com/AGI-Edgerunners/LLM-Adapters) finetune.py loop with our `peft/` fork. Two patches are needed in upstream LLM-Adapters: a `--seed` CLI flag in `finetune.py` and a `.copy()` of `target_modules` in `run.py:178` (or your equivalent path) to prevent dict mutation across processes.
 
-Math10K, $r{=}2$, three target modules, three seeds:
+Math10K, `r=2`, three target modules, three seeds:
 
 ```bash
 for s in 42 7 13; do
@@ -202,8 +202,8 @@ Reported numbers (from the paper):
 
 | Run | Seeds | GSM8K |
 |---|---|---|
-| Math10K, $r{=}2$, $q,v,up$ | 42, 7, 13 | $47.56 \pm 1.07$ |
-| MetaMathQA-40K, $r{=}2$, $q,v,up$ | 42, 7 | $48.37 \pm 2.69$ |
+| Math10K, `r=2`, `q,v,up` | 42, 7, 13 | 47.56 ± 1.07 |
+| MetaMathQA-40K, `r=2`, `q,v,up` | 42, 7 | 48.37 ± 2.69 |
 | BOFT (paper, 7 modules) | — | 50.6 |
 
 The seven-target-module MetaMathQA run is the natural next experiment; pass `--target_modules q_proj k_proj v_proj o_proj up_proj gate_proj down_proj` to the same training command.
@@ -220,7 +220,7 @@ python -m llm_adapters.finetune \
     --learning_rate 3e-4 --cutoff_len 256 --seed 42
 ```
 
-The H7 configuration on attention-only projections gets HellaSwag $90.77\%$ at $\sim$2M params (compared to LoRA r=32 at $83.6\%$ on $\sim$60M params).
+The H7 configuration on attention-only projections gets HellaSwag 90.77% at ~2M params (compared to LoRA r=32 at 83.6% on ~60M params).
 
 ### Ablations
 
@@ -231,29 +231,28 @@ make verify-boft                      # Verifies BOFT subsumption from Propositi
 
 ## Practical notes
 
-- **Why orthogonality is non-negotiable.** Removing the Cayley constraint on STS-B drops accuracy from 68.7 → 27.3. Lemma 1 in the paper proves that $\mathcal{C}_k(Q)$ stays orthogonal at every order; the empirical collapse without it is severe.
-- **Why $\mathcal{C}_1$ is required.** Removing the first-order term and training only $\mathcal{C}_2$ or $\mathcal{C}_3$ collapses to chance (40–42% on STS-B). Every gradient path to the base $Q$ then passes through a determinant; we suspect this damps gradients near zero-init, but we do not have direct empirical evidence yet — see the ablation in Section 5 of the paper.
-- **Block-size trade-off.** QuIC dominates at large blocks ($b{=}256$: 88.97% on MRPC at 53K params vs OFT's 85.54% at 7.1M). OFT dominates at small blocks ($b{=}8$: 89.71% at 249K vs QuIC's 84.07% at 31K). The crossover sits around $r \in [16, 48]$.
-- **Compound orders $K \geq 4$.** The block-size budget admits them — at $b{=}256$, $K{=}4$ with $n{=}9$ packs 255 of 256 dimensions from 36 parameters per block. We did not include $K \geq 4$ in the main experiments because $\mathcal{C}_1 \oplus \mathcal{C}_2$ already produced the headline accuracy results within available compute and we observed (in pilot runs) that higher-order determinants are more sensitive to learning-rate schedules.
+- **Why orthogonality is non-negotiable.** Removing the Cayley constraint on STS-B drops accuracy from 68.7 → 27.3. Lemma 1 in the paper proves that `C_k(Q)` stays orthogonal at every order; the empirical collapse without it is severe.
+- **Why C₁ is required.** Removing the first-order term and training only C₂ or C₃ collapses to chance (40–42% on STS-B). Every gradient path to the base `Q` then passes through a determinant; we suspect this damps gradients near zero-init, but we do not have direct empirical evidence yet — see the ablation in Section 5 of the paper.
+- **Block-size trade-off.** QuIC dominates at large blocks (`b=256`: 88.97% on MRPC at 53K params vs OFT's 85.54% at 7.1M). OFT dominates at small blocks (`b=8`: 89.71% at 249K vs QuIC's 84.07% at 31K). The crossover sits around `r ∈ [16, 48]`.
+- **Compound orders K ≥ 4.** The block-size budget admits them — at `b=256`, `K=4` with `n=9` packs 255 of 256 dimensions from 36 parameters per block. We did not include K ≥ 4 in the main experiments because C₁ ⊕ C₂ already produced the headline accuracy results within available compute, and we observed (in pilot runs) that higher-order determinants are more sensitive to learning-rate schedules.
 - **4-bit quantization.** The current implementation is not compatible with `bnb.nn.Linear4bit`: wrapping creates trainable base weights inadvertently. This is a wrapping-order issue in PEFT, not a structural constraint of the compound construction. Use FP16 for now.
-- **Inference cost is zero.** Like all multiplicative orthogonal adapters, QuIC merges into the base weights at serving time: $W_{\text{merged}} = \Delta W_Q \cdot W^*$. After `merge_and_unload()`, inference matches the unmodified model.
+- **Inference cost is zero.** Like all multiplicative orthogonal adapters, QuIC merges into the base weights at serving time: `W_merged = ΔW · W*`. After `merge_and_unload()`, inference matches the unmodified model.
 
 ## Cluster setup
 
-The batch scripts target the LIP6 Convergence cluster (A100 GPUs, SLURM). Adapt these lines for your environment:
+The batch scripts target an A100 SLURM cluster. Adapt these lines for your environment:
 
 - `#SBATCH --gpus-per-node=a100_3g.40gb:1` → your GPU partition or MIG slice
-- `source ~/dla-adapters/dla/bin/activate` → your venv path
-- `cd ~/dla-adapters` → your repo path
+- `source <path>/.venv/bin/activate` → your venv path
+- `cd <path>/quic-adapters` → your repo path
 
 `scripts/validate_batch.py` runs pre-submission checks (shebang lines, mutually exclusive flag combinations, fp16/bf16 consistency, CLI case for the adapter type) and is wired into a pre-`sbatch` hook in our setup.
 
 ## Citing this work
 
 ```bibtex
-@inproceedings{raj2026quic,
+@inproceedings{quic2026,
   title={QuIC Adapters: Quantum-Inspired Compound Adapters for Parameter-Efficient Fine-Tuning},
-  author={Raj, Snehal and Coyle, Brian},
   booktitle={Advances in Neural Information Processing Systems},
   year={2026}
 }
