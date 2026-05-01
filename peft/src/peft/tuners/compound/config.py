@@ -52,7 +52,7 @@ class CompoundConfig(PeftConfig):
     )
     
     num_adapters: int = field(
-        default=True,
+        default=1,
         metadata={"help": "Number of adapters to multiply together."},
     )
     
@@ -60,7 +60,61 @@ class CompoundConfig(PeftConfig):
         default = True,
         metadata = { "help": "Whether to multiply adapters or add them before combining with pretrained weights."},
     )
-
+    
+    vqc_adapter: bool = field(
+        default = False,
+        metadata = { "help": "Whether to use VQC adapter or not."},
+    )
+    vqc_adapter_type: Optional[str] = field(
+        default = 'RBS',
+        metadata = { "help": "Type of VQC adapter to be used between RBS or BS."},
+    )
+    use_scaling: bool = field(
+        default=False,
+        metadata={"help": "Add learnable per-dimension scaling vector after rotation (like BOFT boft_s)."},
+    )
+    use_offset_blocks: bool = field(
+        default=False,
+        metadata={
+            "help": (
+                "When num_adapters>1, adapter i applies a row/col permutation before composing, "
+                "so successive adapters cover different subspaces and their product is a full "
+                "orthogonal matrix rather than block-diagonal. See offset_type for permutation choice."
+            )
+        },
+    )
+    offset_type: str = field(
+        default="circular",
+        metadata={
+            "help": (
+                "Permutation type for offset blocks. 'circular': shift by i*d//num_adapters (default). "
+                "'butterfly': BOFT-style butterfly interleaving — with C1 this exactly recovers BOFT. "
+                "Butterfly requires r divisible by 2^(num_adapters-1) and even block_size."
+            )
+        },
+    )
+    mult_dropout: float = field(
+        default=0.0,
+        metadata={
+            "help": (
+                "Multiplicative dropout: during training, each diagonal block is independently replaced "
+                "with an identity matrix with this probability. Unlike standard dropout (which zeros), "
+                "this preserves orthogonality of the overall weight matrix. Inspired by BOFT."
+            )
+        },
+    )
+    rotation_mode: str = field(
+        default="right",
+        metadata={
+            "help": (
+                "How the rotation matrix R is applied. "
+                "'right': output = (x @ W^T) @ R — rotates output activations (original compound behavior). "
+                "'left': output = x @ R @ W^T — rotates input before linear transform (matches OFT/BOFT). "
+                "When 'left', the rotation dimension uses in_features (matching BOFT), "
+                "and the adapter left-multiplies the weight matrix."
+            )
+        },
+    )
 
 
 

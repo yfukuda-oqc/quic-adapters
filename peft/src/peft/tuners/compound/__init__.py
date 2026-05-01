@@ -16,5 +16,4 @@ from .config import CompoundConfig
 from .layer import Conv2d, Linear, CompoundLayer
 from .model import CompoundModel
 
-
 __all__ = ["CompoundConfig", "CompoundModel", "Conv2d", "Linear", "CompoundLayer"]
