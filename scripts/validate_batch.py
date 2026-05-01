@@ -3,7 +3,7 @@
 Pre-submission validation script — catches common bugs BEFORE wasting GPU hours.
 
 Run this BEFORE every sbatch submission:
-    python3 validate_scripts.py
+    python3 validate_batch.py
 
 Checks:
 1. Shebang: all .sh files use #!/bin/bash (not #!/bin/sh)

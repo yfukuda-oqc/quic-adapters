@@ -6,9 +6,9 @@ Runs 5 VTAB tasks sequentially with a specified compound adapter config.
 Outputs a JSON summary line per task at the end.
 
 Usage:
-    python3 compound_vtab1k.py --config baseline
-    python3 compound_vtab1k.py --config H7_offset_2x --seed 123
-    python3 compound_vtab1k.py --config H3_offset_4x --debug
+    python3 train_vtab.py --config baseline
+    python3 train_vtab.py --config H7_offset_2x --seed 123
+    python3 train_vtab.py --config H3_offset_4x --debug
 """
 
 import os

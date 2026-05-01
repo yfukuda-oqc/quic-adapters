@@ -1,11 +1,11 @@
 """LoRA r=2 comparison on GLUE tasks.
 
 Runs LoRA with r=2 on DeBERTa-v3-base for parameter-matched comparison
-with QuIC adapters. Uses same training infrastructure as compound_script.py.
+with QuIC adapters. Uses same training infrastructure as train_glue.py.
 
 Usage:
-    python3 lora_comparison.py --task mrpc --seed 42 --lora_r 2
-    python3 lora_comparison.py --task mrpc --seed 42 --lora_r 8  # standard LoRA baseline
+    python3 train_lora_baseline.py --task mrpc --seed 42 --lora_r 2
+    python3 train_lora_baseline.py --task mrpc --seed 42 --lora_r 8  # standard LoRA baseline
 """
 
 import os

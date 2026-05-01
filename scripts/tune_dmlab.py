@@ -11,9 +11,9 @@ Each phase narrows the search space based on previous results.
 Uses Optuna with SQLite for persistent studies.
 
 Usage:
-    python3 vtab_dmlab_hpo.py --config baseline --phase all
-    python3 vtab_dmlab_hpo.py --config baseline --phase 1  # just Phase 1
-    python3 vtab_dmlab_hpo.py --config baseline --phase 3 --n-trials 10
+    python3 tune_dmlab.py --config baseline --phase all
+    python3 tune_dmlab.py --config baseline --phase 1  # just Phase 1
+    python3 tune_dmlab.py --config baseline --phase 3 --n-trials 10
 """
 
 import os
@@ -50,7 +50,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 logger = logging.getLogger(__name__)
 
 # -----------------------------------------------------------------------------------------
-# Compound Configs (same as compound_vtab1k.py)
+# Compound Configs (same as train_vtab.py)
 # -----------------------------------------------------------------------------------------
 ADAPTER_CONFIGS = {
     "baseline": {
@@ -97,7 +97,7 @@ TARGET_MODULES = [
 ]
 
 # -----------------------------------------------------------------------------------------
-# DINOv2 classification head (same as compound_vtab1k.py)
+# DINOv2 classification head (same as train_vtab.py)
 # -----------------------------------------------------------------------------------------
 class DINOv2ForImageClassification(nn.Module):
     def __init__(self, backbone, num_classes=6, dropout_rate=0.1):

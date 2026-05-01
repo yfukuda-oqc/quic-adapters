@@ -57,7 +57,7 @@ echo "==========================================================================
 # Sanity check: data file exists and has 40K entries
 if [ ! -f "${HOME}/LLM-Adapters/${DATA_FILE}" ]; then
     echo "ERROR: Training data not found at ${HOME}/LLM-Adapters/${DATA_FILE}"
-    echo "Run: python3 ~/dla-adapters/build_metamathqa_40k.py"
+    echo "Run: python3 ~/dla-adapters/prepare_metamathqa.py"
     exit 1
 fi
 

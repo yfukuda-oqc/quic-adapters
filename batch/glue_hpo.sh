@@ -11,7 +11,7 @@
 # Re-running the same command resumes from where it left off.
 #
 # After HPO, validate the best configs:
-#   python3 glue_optuna_hpo.py --task rte --validate-only --n-validate 3
+#   python3 train_glue.py --task rte --validate-only --n-validate 3
 
 set -e
 
@@ -66,7 +66,7 @@ cd ~/dla-adapters
 nvidia-smi --query-gpu=timestamp,utilization.gpu,utilization.memory,memory.used,memory.total --format=csv -l 60 > gpu_monitor_\${SLURM_JOB_ID}.csv &
 NVIDIA_PID=\$!
 
-python3 glue_optuna_hpo.py \\
+python3 train_glue.py \\
     --task ${task} \\
     --n-trials ${N_TRIALS} \\
     --skip-validation \\
@@ -89,4 +89,4 @@ for entry in "${JOBS[@]}"; do
 done
 echo ""
 echo "After completion, validate best configs:"
-echo "  python3 glue_optuna_hpo.py --task <TASK> --validate-only --n-validate 3"
+echo "  python3 train_glue.py --task <TASK> --validate-only --n-validate 3"

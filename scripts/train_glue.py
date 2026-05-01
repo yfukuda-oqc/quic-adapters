@@ -11,16 +11,16 @@ Incorporates all experimental learnings:
 
 Usage:
   # HPO phase: search for best hyperparams (80 trials)
-  python glue_optuna_hpo.py --task rte --n-trials 80 --skip-validation
+  python train_glue.py --task rte --n-trials 80 --skip-validation
 
   # Validate-only: re-run top configs with 3 seeds (after HPO is done)
-  python glue_optuna_hpo.py --task rte --validate-only --n-validate 3
+  python train_glue.py --task rte --validate-only --n-validate 3
 
   # Resume a crashed/stopped study (Optuna auto-resumes from SQLite)
-  python glue_optuna_hpo.py --task rte --n-trials 80 --skip-validation
+  python train_glue.py --task rte --n-trials 80 --skip-validation
 
   # Fresh study with new name (avoids biased TPE priors from old runs)
-  python glue_optuna_hpo.py --task rte --study-name compound_hpo_rte_v2
+  python train_glue.py --task rte --study-name compound_hpo_rte_v2
 
 Metric: uses log-best (best metric seen during training, not final eval).
 
