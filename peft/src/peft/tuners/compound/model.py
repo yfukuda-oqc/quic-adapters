@@ -42,7 +42,7 @@ class CompoundModel(LycorisTuner):
 
         kwargs = config.to_dict()
         if isinstance(target, CompoundLayer):
-            target.update_layer(adapter_name, **kwargs)
+            target.update_layer(adapter_name=adapter_name, **kwargs)
         else:
             # print(f' adapter_name = {adapter_name} | parent = {parent} ')
             new_module = self._create_new_module(config, adapter_name, target, **kwargs)

@@ -22,7 +22,6 @@ import numpy as np
 import itertools
 from peft.tuners.lycoris_utils import LycorisLayer, check_adapters_to_merge
 from .RBS_Circuit import RBS_VQC_Multiple_Subspace_State_Vector
-from .Linear_Optics import BS_VQC_Multiple_Subspace_State_Vector
 
 def modified_PQNN(m, num_layers=1):
     """This function defines gates with expanding connectivity.
@@ -593,6 +592,8 @@ class CompoundLayer(nn.Module, LycorisLayer):
                             self.vqc_n, subspaces, List_gates, compound_vqc_angles.device, angles=external_angles_subspace
                         )
                     elif vqc_adapter_type == "BS":
+                        from .Linear_Optics import BS_VQC_Multiple_Subspace_State_Vector
+
                         VQC = BS_VQC_Multiple_Subspace_State_Vector(
                             subspaces, self.vqc_n, List_gates, compound_vqc_angles.device, angles=external_angles_subspace
                         )
